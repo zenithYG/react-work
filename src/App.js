@@ -11,6 +11,7 @@ import TeamCraft from './components/TeamCraft';
 import TokenLogin from './components/TokenLogin';
 import Introduction from './components/Introduction';
 import CareerCertificate from './components/CareerCertificate';
+import CareerDescription from './components/CareerDescription';
 
 const Container = styled.div`
   display: flex;
@@ -49,6 +50,7 @@ const App = () => {
           <Route path="/home" element={<Home />} />
           <Route path="/resume" element={<Resume />} />
           <Route path="/intro" element={<Introduction />} />
+          <Route path="/career-description" element={<CareerDescription />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/bridge" element={<Bridge />} />
           <Route path="/teamCraft" element={<TeamCraft />} />

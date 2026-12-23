@@ -1,8 +1,13 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+jest.mock('./firebase', () => ({ auth: {}, db: {} }));
+jest.mock('firebase/auth', () => ({}));
+jest.mock('jspdf', () => ({ __esModule: true, default: jest.fn() }));
+
+test('career description is available at its own route', () => {
+  window.history.replaceState(null, '', '/career-description');
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'PDF 다운로드' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '이력서로 돌아가기' })).toBeInTheDocument();
 });

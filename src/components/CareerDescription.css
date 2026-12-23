@@ -1,0 +1,76 @@
+.career-document {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 48px 52px;
+  border: 1px solid #dfe1e2;
+  background: #fff;
+  color: #282b2d;
+  font-size: 14px;
+  line-height: 1.75;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.career-document *, .career-document *::before { box-sizing: border-box; }
+.career-document p { margin: 0; }
+.career-document h1, .career-document h2, .career-document h3, .career-document h4 { margin: 0; line-height: 1.45; letter-spacing: 0; }
+.career-document-header { padding-bottom: 28px; border-bottom: 3px solid #383b3c; }
+.career-document .career-eyebrow { font-size: 10px; font-weight: 700; color: #626766; margin-bottom: 10px; }
+.career-document h1 { font-size: 32px; margin-bottom: 25px; }
+.career-identity { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.career-identity strong { font-size: 23px; }
+.career-identity p { font-size: 12px; color: #515758; }
+.career-document .career-application { margin-top: 7px; color: #535854; font-size: 13px; }
+.career-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 29px 0 13px; border-bottom: 1px solid #aeb3b4; }
+.career-section-title h2 { font-size: 18px; }
+.career-section-title span { font-size: 11px; color: #626766; }
+.career-overview-row { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 18px; padding: 15px 0; border-bottom: 1px solid #e6e8e8; font-size: 12px; }
+.career-overview-row strong { font-size: 14px; }
+.career-overview-date, .career-muted { color: #606768; }
+.career-company { margin-top: 38px; }
+.career-company-header { border-top: 3px solid #e2b633; padding-top: 20px; padding-bottom: 8px; }
+.career-company-header h2 { font-size: 23px; margin-bottom: 6px; }
+.career-document .career-company-period { font-size: 12px; color: #5d6364; margin-bottom: 7px; }
+.career-document .career-company-summary { margin-top: 8px; font-weight: 600; }
+.career-project { padding-top: 23px; }
+.career-project + .career-project { margin-top: 24px; border-top: 1px solid #dfe2e2; }
+.career-project h3 { font-size: 17px; margin-bottom: 8px; }
+.career-project-periods { color: #5b6363; font-size: 11px; }
+.career-project-periods span { display: inline-block; width: 30px; font-weight: 600; }
+.career-document .career-project-subject { margin-top: 11px; font-weight: 600; }
+.career-detail { margin-top: 17px; }
+.career-detail h4 { font-size: 12px; color: #414848; padding-bottom: 6px; }
+.career-detail ul { list-style: none; padding: 0; margin: 0; }
+.career-detail li { position: relative; margin: 0; padding: 3px 0 3px 13px; }
+.career-detail li::before { content: '-'; position: absolute; left: 0; color: #818786; }
+.career-document .career-technology { display: grid; grid-template-columns: 69px minmax(0, 1fr); gap: 10px; margin-top: 15px; padding: 10px 0; border-top: 1px solid #eceeee; border-bottom: 1px solid #eceeee; font-size: 12px; }
+.career-technology strong { color: #414848; }
+.career-research { margin-top: 34px; }
+.career-research-item { padding: 17px 0; border-bottom: 1px solid #e6e8e8; font-size: 12px; }
+.career-research-item h3 { font-size: 14px; margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .career-document:not([data-pdf-export]) { padding: 28px 20px; font-size: 13px; }
+  .career-document:not([data-pdf-export]) h1 { font-size: 27px; }
+  .career-document:not([data-pdf-export]) .career-overview-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .career-document:not([data-pdf-export]) .career-company-header h2 { font-size: 21px; }
+  .career-document:not([data-pdf-export]) .career-section-title { flex-wrap: wrap; gap: 4px; }
+}
+.career-document[data-pdf-export] { width: 794px; padding: 0; border: 0; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.career-pdf-source { position: absolute; top: 0; left: -10000px; width: 794px; pointer-events: none; }
+.career-preview-status { min-height: 22px; margin-bottom: 12px; font-size: 12px; color: #606768; text-align: right; }
+.career-pdf-preview { padding: 24px; background: #eceff0; }
+.career-pdf-pages { width: 100%; max-width: 916.154px; margin: auto; }
+.career-pdf-page { position: relative; width: 100%; aspect-ratio: 210 / 297; overflow: hidden; margin: 0 0 24px; background: #fff; box-shadow: 0 1px 5px #00000018; }
+.career-pdf-page:last-child { margin-bottom: 0; }
+.career-pdf-sheet { position: absolute; top: 0; left: 0; transform-origin: top left; background: #fff; }
+.career-pdf-content { position: absolute; display: block; }
+.career-pdf-footer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.career-preview-placeholder { width: 100%; aspect-ratio: 210 / 297; border: 1px solid #dfe1e2; background: #f5f6f6; }
+.career-preview-error button { padding: 10px 16px; border: 1px solid #d5d7d8; border-radius: 4px; background: #fff; color: #303334; font: inherit; cursor: pointer; }
+@media (max-width: 600px) { .career-pdf-preview { padding: 10px; } }
+@media print {
+  .career-document { border: 0; padding: 0; }
+  .career-project-header, .career-company-header { break-after: avoid; }
+  .career-detail li, .career-research-item { break-inside: avoid; }
+}

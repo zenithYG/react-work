@@ -1,0 +1,31 @@
+.application-header { background: var(--application-primary); color: var(--application-ink); padding: 28px 30px; border-bottom: 2px solid var(--application-ink); }
+.application-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.application-header h1 { margin: 0; font-size: 30px; }
+.application-header .career-eyebrow { color: inherit; opacity: .8; }
+.application-brand { max-width: 320px; min-width: 0; text-align: right; font-size: 13px; }
+.application-logo { display: flex; justify-content: flex-end; align-items: center; width: 191px; height: 48px; margin-left: auto; margin-bottom: 8px; padding: 7px 0; background: #fff; }
+.application-logo img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.application-header .application-company-name { font-size: 17px; font-weight: 700; }
+.application-person { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-top: 27px; font-size: 13px; }
+.application-name { display: block; font-size: 24px; margin-bottom: 7px; }
+.application-photo { display: block; width: 96px; height: 128px; object-fit: cover; flex-shrink: 0; background: #fff; }
+.application-section { margin-top: 10px; }
+.application-section h3 { font-size: 15px; margin-bottom: 4px; }
+.application-section h3 span { font-size: 12px; font-weight: 400; }
+.application-row { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 18px; padding: 15px 0; border-bottom: 1px solid #e6e8e8; font-size: 13px; }
+.application-record { padding: 16px 0; border-bottom: 1px solid #e6e8e8; font-size: 13px; }
+.application-lines { list-style: none; padding: 0; margin: 12px 0 0; }
+.application-lines li { position: relative; padding: 3px 0 3px 13px; }
+.application-lines li::before { content: '-'; position: absolute; left: 0; color: #818786; }
+.application-document .career-company-header { border-top: 2px solid #adb4b5; }
+.application-document .career-company-header h2 { font-size: 21px; }
+.application-document .career-project h3 { font-size: 17px; }
+.application-document .application-project-meta { display: grid; grid-template-columns: 69px minmax(0, 1fr); gap: 4px 10px; margin-top: 15px; padding: 10px 0; border-top: 1px solid #eceeee; border-bottom: 1px solid #eceeee; font-size: 12px; }
+.introduction-section { margin-top: 32px; }
+.introduction-heading { display: flex; gap: 15px; align-items: baseline; padding: 0 0 12px; border-bottom: 1px solid #b5babb; margin-bottom: 17px; }
+.introduction-heading span { font-size: 12px; color: #656c6d; font-weight: 600; }
+.introduction-heading h2 { font-size: 20px; }
+.introduction-section > p { padding-bottom: 13px; line-height: 1.95; }
+.application-confirmation { margin-top: 35px; padding-top: 24px; border-top: 1px solid #d3d7d7; text-align: center; font-size: 12px; line-height: 2; }
+.application-empty { padding: 30px 0; }
+.document-error { padding: 14px 0; color: #a22c2c; line-height: 1.6; }

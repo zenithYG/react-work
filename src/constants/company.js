@@ -1,9 +1,11 @@
+import companyLogo from '../images/kakaopay_logo.svg';
 
 export const COMPANY = {
-    NAME: "쿠팡페이",
-    SUPPORT_DEPARTMENT: "iOS 개발자 (로켓페이)",
+    NAME: "카카오페이",
+    SUPPORT_DEPARTMENT: "프로덕트 엔지니어-사내 생산성 플랫폼",
+    LOGO: companyLogo,
     COLORS: {
-        PRIMARY: "#935227",
-        PRIMARY_FONT: "#FFFFFF"
+        PRIMARY: "#FFFFFF",
+        PRIMARY_FONT: "#000000"
     },
 };

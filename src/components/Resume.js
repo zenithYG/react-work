@@ -1,234 +1,90 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { db, auth } from '../firebase';
+import React, { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
-import exportSeparatedPdf from '../utils/exportSeparatedPdf';
-import ExecutiveSummary from '../components/ResumeUI/ExecutiveSummary'
-import EducationInfos from './ResumeUI/EducationInfos'
-import LicenseInfos from './ResumeUI/LicenseInfos'
-import MilitaryInfo from './ResumeUI/MilitaryInfo'
-import SchoolInfos from './ResumeUI/SchoolInfos'
-import WorkingExperience from './ResumeUI/WorkingExperience';
-import ResearchProject from './ResumeUI/ResearchProjects';
-import { updateResume } from './UpdateData';
+import { db, auth } from '../firebase';
 import { COMPANY } from '../constants/company';
-import { useLocation, useNavigate } from "react-router-dom";
-import avatar from '../images/yg.jpg';
-import companyLogo from '../images/coupangpay_logo.png';
+import { updateResume } from './UpdateData';
+import { documentFileName } from '../utils/companyTheme';
+import DocumentPreview from './DocumentPreview';
+import { ResumeDocument } from './ApplicationDocuments';
 
-import { calculateKoreanAge } from '../utils/dateUtils';
-
-import {
-  UpdateButton, Card, Info, InfoContainer, Item, Avatar,
-  MainTitle, Container, Section,
-  CardContainer, AdminContainer, CompanyLogo
-} from './ResumeStyles';
-import exportOnePagePdf from '../utils/exportOnePagePdf';
-
-const renderJobTitle = () => {
-  return (
-    <>
-      <CompanyLogo src={companyLogo} alt={COMPANY.NAME} />
-      / {COMPANY.SUPPORT_DEPARTMENT} 지원
-    </>
-  );
-};
-
-const Resume = () => {
-
-  const contentRef = useRef();
-  const navigate = useNavigate();
-
-  /** ⭐ PDF용 페이지 분리 ref */
-  const page1Ref = useRef(null);
-  const page2Ref = useRef(null);
-
+export default function Resume() {
   const location = useLocation();
-
-  const [token, setGeneratedToken] = useState('');
+  const navigate = useNavigate();
+  const token = location.state?.token;
   const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
-  const [admin, setAdmin] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState('');
+  const activeUid = useRef(null);
 
-  /** ======================
-   *  🔥 Export PDF
-   * ====================== */
-  const handleExportPdf = async () => {
-    await exportSeparatedPdf(contentRef.current, "resume.pdf");
-  };
-
-  const handleExportOnePagePdf = async () => {
-    await exportOnePagePdf(contentRef.current, "resume.pdf");
-  };
-
-  /** Firebase Auth */
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      if (u) {
-        setUser(u);
-        setAdmin(true);
-
-        // ⭐ fetch 완료 후 token 생성하도록 수정
-        fetchUserData(u.uid, () => {
-          try {
-            const created = btoa(JSON.stringify({ k: u.uid }));
-            setGeneratedToken(created);
-          } catch (e) {
-            console.log('token 생성 실패:', e);
-          }
-        });
-
-      } else {
-        if (location.state?.token) restoreToken(location.state.token);
-        setLoading(false);
+    let active = true;
+    let request = 0;
+    const unsubscribe = onAuthStateChanged(auth, async authenticatedUser => {
+      if (!active) return;
+      const revision = ++request;
+      const isCurrent = () => active && revision === request;
+      setLoading(true);
+      setError('');
+      try {
+        const uid = authenticatedUser?.uid || (token ? JSON.parse(atob(token)).k : null);
+        activeUid.current = uid;
+        if (!uid) {
+          setUserData(null);
+          setUser(null);
+          return;
+        }
+        const snapshot = await getDoc(doc(db, 'Users', uid));
+        if (!isCurrent()) return;
+        setUserData(snapshot.exists() ? snapshot.data().resume : null);
+        setUser(authenticatedUser || { uid, isTokenLogin: true });
+      } catch (e) {
+        if (isCurrent()) {
+          activeUid.current = null;
+          setUserData(null);
+          setUser(null);
+          setError('이력서 정보를 불러오지 못했습니다. 다시 로그인해 주세요.');
+        }
+      } finally {
+        if (isCurrent()) setLoading(false);
       }
     });
+    return () => { active = false; activeUid.current = null; unsubscribe(); };
+  }, [token]);
 
-    return () => unsubscribe();
-  }, []);
-
-  /** 데이터 가져오기 (콜백 추가 버전) */
-  const fetchUserData = async (uid, callback) => {
+  async function refreshData() {
+    if (!user || updating) return;
+    setUpdating(true);
+    setError('');
     try {
-      const docSnap = await getDoc(doc(db, 'Users', uid));
-      if (docSnap.exists()) setUserData(docSnap.data().resume);
-    } catch (e) { }
-    setLoading(false);
-    if (callback) callback();  // ⭐ token 생성 실행
-  };
-
-  function restoreToken(key) {
-    try {
-      const decoded = JSON.parse(atob(key));
-      fetchUserDataUsingToken(decoded.k);
-    } catch (e) { }
+      await updateResume(user, () => {});
+      const snapshot = await getDoc(doc(db, 'Users', user.uid));
+      if (activeUid.current === user.uid && snapshot.exists()) setUserData(snapshot.data().resume);
+    } catch (e) {
+      setError('정보를 새로 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setUpdating(false);
+    }
   }
 
-  const fetchUserDataUsingToken = async (uid) => {
-    const docSnap = await getDoc(doc(db, 'Users', uid));
-    if (docSnap.exists()) {
-      setUserData(docSnap.data().resume);
-      setUser({ uid, isTokenLogin: true });
-    }
-    setLoading(false);
-  };
+  const openDocument = path => navigate(path, { state: { resume: userData, token } });
+  if (loading) return <p role="status">이력서를 불러오고 있습니다.</p>;
+  if (!userData) return <div><p role="alert">{error || '이력서 정보가 없습니다. 로그인 후 다시 확인해 주세요.'}</p>
+    <button type="button" onClick={() => navigate('/signin')}>로그인</button></div>;
 
-  if (loading) return <div>Loading...</div>;
-  if (!userData) return <div>데이터 없음</div>;
-
-
-  return (
-    <Container style={{ marginTop: '60px', height: 'calc(100vh - 60px)' }}>
-
-      {/* ⭐⭐ UI 그대로 유지 — 버튼 손대지 않음 ⭐⭐ */}
-      <AdminContainer>
-        <UpdateButton onClick={() => updateResume(user, () => fetchUserData(user.uid))}>Update User Data</UpdateButton>
-        <UpdateButton onClick={handleExportPdf}>Export pdf</UpdateButton>
-        <UpdateButton
-          onClick={() => {
-            if (!userData) {
-              alert("데이터가 없습니다.");
-              return;
-            }
-            navigate("/intro", { state: { resume: userData } });
-          }}
-        >
-          자기소개서
-        </UpdateButton>
-        <UpdateButton onClick={handleExportOnePagePdf}>한페이지로 내보내기</UpdateButton>
-
-      </AdminContainer>
-
-      {/* ⭐ 기존 UI (절대 수정 ❌) ⭐ */}
-      <div ref={contentRef}>
-
-        <CardContainer>
-          <Card>
-            <div style={{ marginBottom: 0 }}>
-              <MainTitle>{userData.title}</MainTitle>
-              <MainTitle style={{ fontSize: '18px' }}>
-                {renderJobTitle()}
-              </MainTitle>
-            </div>
-
-            <InfoContainer>
-              <Info>
-                <Item>{userData.name} ({userData.chineseCharacter})</Item>
-                <Item>{userData.birthday} (만 {calculateKoreanAge(userData.birthday)}세)</Item>
-                <Item>{userData.email}</Item>
-                <Item>{userData.mobile}</Item>
-              </Info>
-
-              <Avatar image={avatar} />
-            </InfoContainer>
-
-          </Card>
-        </CardContainer>
-
-        <Section><ExecutiveSummary listItems={userData.executiveSummary} /></Section>
-        <Section><SchoolInfos listItems={userData.schoolInfo} /></Section>
-        <Section><EducationInfos listItems={userData.educationInfo} /></Section>
-        <Section><LicenseInfos listItems={userData.licenseInfo} /></Section>
-        <Section><MilitaryInfo item={userData.militaryInfo} /></Section>
-
-        <Section><WorkingExperience listItems={userData.workingExperience} /></Section>
-
-        <Section>
-          <ResearchProject researchProject={userData.researchProject} />
-        </Section>
-
-      </div>
-
-
-
-      {/* ⭐⭐⭐ PDF 전용 DOM (UI에 절대 영향 없음) ⭐⭐⭐ */}
-      <div
-        style={{
-          position: "fixed",       // 화면 밖 고정 (absolute ❌)
-          top: 0,
-          left: 0,
-          width: "100%",
-          opacity: 0,              // 숨기되 DOM 크기는 유지 (visibility:hidden ❌)
-          pointerEvents: "none",
-          zIndex: -1               // 화면 클릭 방지 + 맨 뒤로
-        }}
-      >
-
-        {/* 📄 PAGE 1 */}
-        <div ref={page1Ref}>
-          <CardContainer>
-            <Card>
-              <div>
-                <MainTitle>{userData.title}</MainTitle>
-                <MainTitle style={{ fontSize: '18px' }}>{renderJobTitle()}</MainTitle>
-              </div>
-              <InfoContainer>
-                <Info>
-                  <Item>{userData.name} ({userData.chineseCharacter})</Item>
-                  <Item>{userData.birthday} (만 {calculateKoreanAge(userData.birthday)}세)</Item>
-                  <Item>{userData.email}</Item>
-                  <Item>{userData.mobile}</Item>
-                </Info>
-                <Avatar image={avatar} />
-              </InfoContainer>
-            </Card>
-          </CardContainer>
-
-          <Section><ExecutiveSummary listItems={userData.executiveSummary} /></Section>
-          <Section><SchoolInfos listItems={userData.schoolInfo} /></Section>
-          <Section><EducationInfos listItems={userData.educationInfo} /></Section>
-          <Section><LicenseInfos listItems={userData.licenseInfo} /></Section>
-          <Section><MilitaryInfo item={userData.militaryInfo} /></Section>
-
-
-          <Section><WorkingExperience listItems={userData.workingExperience} /></Section>
-          <Section><ResearchProject researchProject={userData.researchProject} /></Section>
-        </div>
-      </div>
-
-    </Container>
-  );
-};
-
-export default Resume;
+  return <>
+    {error && <p role="alert" className="document-error">{error}</p>}
+    <DocumentPreview title="이력서" documentKey={userData} appearanceKey={JSON.stringify(COMPANY)} continuousExport
+      fileName={documentFileName(userData.name, '이력서')}
+      actions={<>
+        <button type="button" disabled={updating} onClick={refreshData}>{updating ? '업데이트 중...' : '정보 업데이트'}</button>
+        <button type="button" onClick={() => openDocument('/intro')}>자기소개서</button>
+        <button type="button" onClick={() => openDocument('/career-description')}>경력기술서</button>
+      </>}>
+      {documentRef => <ResumeDocument resume={userData} documentRef={documentRef} />}
+    </DocumentPreview>
+  </>;
+}
