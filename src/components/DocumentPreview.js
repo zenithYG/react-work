@@ -11,9 +11,7 @@ const Workspace = styled.main`
 `;
 
 const Toolbar = styled.nav`
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  position: static;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -110,6 +108,12 @@ export default function DocumentPreview({ title, fileName, documentKey, appearan
       preparedRef.current = null;
     };
   }, [documentKey, appearanceKey, revision]);
+
+  useEffect(() => {
+    if (loadingPreview || !pages.length) return;
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [loadingPreview, pages]);
 
   async function downloadPdf(continuous = false) {
     if (!preparedRef.current || exporting) return;
