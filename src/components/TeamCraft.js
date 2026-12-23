@@ -67,6 +67,7 @@ const TeamCraft = () => {
     }
 
     return (
+    <div className="team-craft-page">
     <div className="container">
       <h1>인원 입력</h1>
       <table>
@@ -142,6 +143,7 @@ const TeamCraft = () => {
       </div>
       
       
+    </div>
     </div>
   );
 };

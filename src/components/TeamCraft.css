@@ -1,15 +1,17 @@
-body {
+.team-craft-page {
+    box-sizing: border-box;
+    width: 100%;
     font-family: Arial, sans-serif;
     margin: 0;
     padding: 0;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: calc(100vh - 40px);
     background-color: #f4f4f9;
   }
   
-  .container {
+  .team-craft-page .container {
     width: 80%;
     margin: auto;
     background: #fff;
@@ -18,33 +20,33 @@ body {
     border-radius: 8px;
   }
   
-  h1 {
+  .team-craft-page h1 {
     text-align: center;
     margin-bottom: 20px;
   }
   
-  table {
+  .team-craft-page table {
     width: 100%;
     border-collapse: collapse;
   }
   
-  th, td {
+  .team-craft-page th, .team-craft-page td {
     border: 1px solid #ddd;
     padding: 8px;
     text-align: center;
   }
   
-  th {
+  .team-craft-page th {
     background-color: #f2f2f2;
   }
   
-  input[type="text"], input[type="number"], select {
+  .team-craft-page input[type="text"], .team-craft-page input[type="number"], .team-craft-page select {
     width: 100%;
     padding: 5px;
     box-sizing: border-box;
   }
   
-  button {
+  .team-craft-page button {
     padding: 5px 10px;
     background-color: #007bff;
     color: white;
@@ -53,11 +55,11 @@ body {
     cursor: pointer;
   }
   
-  button:hover {
+  .team-craft-page button:hover {
     background-color: #0056b3;
   }
   
-  .complete-button {
+  .team-craft-page .complete-button {
     display: block;
     margin: 20px auto;
     padding: 10px 20px;
